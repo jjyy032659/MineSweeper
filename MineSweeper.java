@@ -11,7 +11,7 @@ public class MineSweeper {
         int r = Integer.parseInt(parts[0]); // 3
         int c = Integer.parseInt(parts[1]); // 5
         int mineCount = Integer.parseInt(parts[2]);
-       
+
         char[][] mines = new char[r][c]; // the truth: '*' or '-'
         char[][] shown = new char[r][c]; // what the player sees: '-' until revealed
         for (int i = 0; i < mines.length; i++) {
@@ -20,8 +20,11 @@ public class MineSweeper {
                 shown[i][j] = '-';
             }
         }
+        if (mineCount >= r * c) {
+            System.out.println("Too many mines for that grid size.");
+            return;
+        }
         placeMines(mines, mineCount);
-       
 
         boolean gameOver = false;
 
@@ -34,6 +37,7 @@ public class MineSweeper {
             int moveR = Integer.parseInt(moveParts[0]);
             int moveC = Integer.parseInt(moveParts[1]);
             System.out.println("You chose row " + moveR + ", col " + moveC);
+
             if (moveR < 0 || moveR >= mines.length || moveC < 0 || moveC >= mines[0].length) {
                 System.out.println("Off the grid, try again.");
                 continue;
@@ -42,8 +46,7 @@ public class MineSweeper {
                 System.out.println("boom!");
                 gameOver = true;
             } else {
-                int count = countNeighbours(mines, moveR, moveC);
-                shown[moveR][moveC] = (char) ('0' + count);
+                reveal(mines, shown, moveR, moveC);
                 if (hasWon(mines, shown)) {
                     System.out.println("You win!");
                     gameOver = true;
@@ -52,6 +55,24 @@ public class MineSweeper {
 
         }
 
+    }
+
+    public static void reveal(char[][] mines, char[][] shown, int row, int col) {
+        if (row < 0 || row >= mines.length || col < 0 || col >= mines[0].length) {
+            return;
+        }
+        if (shown[row][col] != '-') {
+            return;
+        }
+        int count = countNeighbours(mines, row, col);
+        shown[row][col] = (char) ('0' + count);
+        if (count == 0) {
+            for (int i = row - 1; i <= row + 1; i++) {
+                for (int j = col - 1; j <= col + 1; j++) {
+                    reveal(mines, shown, i, j);
+                }
+            }
+        }
     }
 
     public static boolean hasWon(char[][] mines, char[][] shown) {
