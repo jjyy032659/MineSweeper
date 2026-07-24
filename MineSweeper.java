@@ -5,7 +5,7 @@ public class MineSweeper {
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-        System.out.print("Enter row and col and mine: ");
+        System.out.print("Enter row, rol and mine number (like 5 5 3): ");
         String line = sc.nextLine();
         String[] parts = line.split(" "); // ["3", "5", "4"]
         int r = Integer.parseInt(parts[0]); // 3
@@ -34,8 +34,16 @@ public class MineSweeper {
             System.out.print("Enter move (row col): ");
             String moveLine = sc.nextLine();
             String[] moveParts = moveLine.split(" ");
-            int moveR = Integer.parseInt(moveParts[0]);
-            int moveC = Integer.parseInt(moveParts[1]);
+            int moveR;
+            int moveC;
+
+            try {
+                moveR = Integer.parseInt(moveParts[0]);
+                moveC = Integer.parseInt(moveParts[1]);
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+                System.out.println("Please enter two numbers, like: 3 5");
+                continue;
+            }
             System.out.println("You chose row " + moveR + ", col " + moveC);
 
             if (moveR < 0 || moveR >= mines.length || moveC < 0 || moveC >= mines[0].length) {
